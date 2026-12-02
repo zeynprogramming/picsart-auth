@@ -9,7 +9,7 @@ const path = require("path");
 const pool = require("./db");
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 // Թույլ ենք տալիս backend-ին ընդունել JSON տվյալներ
 app.use(express.json());
@@ -412,9 +412,11 @@ app.post("/api/auth/login", async (req, res) => {
         );
 
     // Պահպանում ենք JWT Token-ը HttpOnly Cookie-ում
+const isProduction = process.env.NODE_ENV === "production";
+
 res.cookie("token", token, {
     httpOnly: true,
-    secure: false,
+    secure: isProduction,
     sameSite: "strict",
     maxAge: 60 * 60 * 1000
 });
