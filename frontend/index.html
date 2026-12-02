@@ -1,0 +1,235 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Picsart Academy - Authentication</title>
+</head>
+
+<body>
+
+    <header>
+        <h1>Picsart Academy</h1>
+        <p>Welcome to Authentication App</p>
+
+        <link rel="stylesheet" href="style.css">
+    </header>
+
+    <main>
+
+        <!-- REGISTRATION FORM -->
+        <section id="registerSection">
+
+            <h2>Create Account</h2>
+
+            <form id="registerForm">
+
+                <div>
+                    <label for="fullName">Full Name</label>
+                    <input
+                        type="text"
+                        id="fullName"
+                        name="fullName"
+                        placeholder="Enter your full name"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label for="registerEmail">Email</label>
+                    <input
+                        type="email"
+                        id="registerEmail"
+                        name="email"
+                        placeholder="Enter your email"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label for="registerPassword">Password</label>
+                    <input
+                        type="password"
+                        id="registerPassword"
+                        name="password"
+                        placeholder="Enter your password"
+                        minlength="8"
+                        required
+                    >
+                </div>
+
+                <button type="submit">
+                    Register
+                </button>
+
+            </form>
+
+            <p id="registerMessage"></p>
+
+        </section>
+
+        <p>
+    Already have an account?
+    <button type="button" id="showLoginButton">
+        Sign In
+    </button>
+</p>
+        <!-- LOGIN FORM -->
+        <section id="loginSection">
+
+            <h2>Sign In</h2>
+
+            <form id="loginForm">
+
+                <div>
+                    <label for="loginEmail">Email</label>
+                    <input
+                        type="email"
+                        id="loginEmail"
+                        name="email"
+                        placeholder="Enter your email"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label for="loginPassword">Password</label>
+                    <input
+                        type="password"
+                        id="loginPassword"
+                        name="password"
+                        placeholder="Enter your password"
+                        required
+                    >
+                </div>
+
+                <button type="submit">
+                    Login
+                </button>
+
+            </form>
+
+            <p id="loginMessage"></p>
+
+        </section>
+        <p>
+    Don't have an account?
+    <button type="button" id="showRegisterButton">
+        Create Account
+    </button>
+</p>
+
+        <!-- USER PROFILE -->
+<section id="profileSection" hidden>
+
+    <h2>My Profile</h2>
+
+  <p id="profileName"></p>
+
+<p id="profileEmail"></p>
+
+<hr>
+
+<!-- UPDATE NAME -->
+<h3>Change Name</h3>
+
+<form id="updateProfileForm">
+
+    <div>
+        <label for="editFullName">New Full Name</label>
+
+        <input
+            type="text"
+            id="editFullName"
+            required
+        >
+    </div>
+
+    <button type="submit">
+        Update Name
+    </button>
+
+</form>
+
+<p id="updateProfileMessage"></p>
+
+<hr>
+
+<!-- CHANGE PASSWORD -->
+<h3>Change Password</h3>
+
+<form id="changePasswordForm">
+
+    <div>
+        <label for="currentPassword">Current Password</label>
+
+        <input
+            type="password"
+            id="currentPassword"
+            required
+        >
+    </div>
+
+    <div>
+        <label for="newPassword">New Password</label>
+
+        <input
+            type="password"
+            id="newPassword"
+            minlength="8"
+            required
+        >
+    </div>
+
+    <button type="submit">
+        Change Password
+    </button>
+
+</form>
+
+<p id="changePasswordMessage"></p>
+
+<hr>
+
+<!-- DELETE ACCOUNT -->
+<h3>Delete Account</h3>
+
+<form id="deleteAccountForm">
+
+    <div>
+        <label for="deletePassword">
+            Confirm Your Password
+        </label>
+
+        <input
+            type="password"
+            id="deletePassword"
+            required
+        >
+    </div>
+
+    <button type="submit">
+        Delete My Account
+    </button>
+
+</form>
+
+<p id="deleteAccountMessage"></p>
+
+<hr>
+
+<button type="button" id="logoutButton">
+    Logout
+</button>
+
+</section>
+
+    </main>
+    <script src="script.js"></script>
+
+</body>
+
+</html>
