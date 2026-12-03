@@ -7,13 +7,31 @@ const jwt = require("jsonwebtoken");
 const cookieParser = require("cookie-parser");
 const path = require("path");
 const pool = require("./db");
+const { initDb } = require("./db");
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3001;
+
+if (!process.env.JWT_SECRET) {
+    console.error("JWT_SECRET is not set. Copy backend/.env.example to backend/.env");
+    process.exit(1);
+}
+
+// Docker/localhost-ում աշխատում ենք HTTP-ով, ուստի secure cookie-ն պետք է ընտրովի լինի
+const useSecureCookie = process.env.COOKIE_SECURE === "true";
+
+const cookieOptions = {
+    httpOnly: true,
+    secure: useSecureCookie,
+    sameSite: "strict"
+};
+
+const normalizeEmail = (email) => String(email || "").trim().toLowerCase();
 
 // Թույլ ենք տալիս backend-ին ընդունել JSON տվյալներ
 app.use(express.json());
 app.use(cookieParser());
+
 
 app.use(express.static(path.join(__dirname, "../frontend")));
 
@@ -71,31 +89,13 @@ app.get("/api/db-test", async (req, res) => {
     }
 });
 
-// Տեսնում ենք գրանցված օգտատերերին՝ առանց գաղտնաբառերի
-app.get("/api/users-test", async (req, res) => {
-    try {
-        const result = await pool.query(
-            `SELECT id, full_name, email, created_at
-             FROM users`
-        );
-
-        res.json({
-            message: "Users table is accessible",
-            users: result.rows
-        });
-    } catch (error) {
-        console.error(error);
-
-        res.status(500).json({
-            message: "Cannot access users table"
-        });
-    }
-});
+app.get("/api/health", (req, res) => res.json({ status: "ok" }));
 
 // USER REGISTRATION
 app.post("/api/auth/register", async (req, res) => {
     try {
-        const { fullName, email, password } = req.body;
+        const { fullName, password } = req.body;
+        const email = normalizeEmail(req.body.email);
 
         // 1. Ստուգում ենք պարտադիր դաշտերը
         if (!fullName || !email || !password) {
@@ -131,7 +131,7 @@ app.post("/api/auth/register", async (req, res) => {
             `INSERT INTO users (full_name, email, password)
              VALUES ($1, $2, $3)
              RETURNING id, full_name, email, created_at`,
-            [fullName, email, hashedPassword]
+            [fullName.trim(), email, hashedPassword]
         );
 
         res.status(201).json({
@@ -139,7 +139,7 @@ app.post("/api/auth/register", async (req, res) => {
             user: result.rows[0]
         });
 
-    } catch (error) {
+    } catch (error) {        
         console.error(error);
 
         // Պաշտպանություն նաև միաժամանակյա կրկնվող գրանցումից
@@ -330,11 +330,7 @@ app.delete("/api/auth/account", authenticateToken, async (req, res) => {
         );
 
         // Ջնջում ենք նաև Cookie-ն
-        res.clearCookie("token", {
-            httpOnly: true,
-            secure: false,
-            sameSite: "strict"
-        });
+        res.clearCookie("token", cookieOptions);
 
         res.status(200).json({
             message: "Account deleted successfully"
@@ -351,11 +347,7 @@ app.delete("/api/auth/account", authenticateToken, async (req, res) => {
 
 // USER LOGOUT
 app.post("/api/auth/logout", (req, res) => {
-    res.clearCookie("token", {
-        httpOnly: true,
-        secure: false,
-        sameSite: "strict"
-    });
+    res.clearCookie("token", cookieOptions);
 
     res.status(200).json({
         message: "Logout successful"
@@ -365,7 +357,8 @@ app.post("/api/auth/logout", (req, res) => {
 // USER LOGIN
 app.post("/api/auth/login", async (req, res) => {
     try {
-        const { email, password } = req.body;
+        const { password } = req.body;
+        const email = normalizeEmail(req.body.email);
 
         if (!email || !password) {
             return res.status(400).json({
@@ -411,15 +404,8 @@ app.post("/api/auth/login", async (req, res) => {
             }
         );
 
-    // Պահպանում ենք JWT Token-ը HttpOnly Cookie-ում
-const isProduction = process.env.NODE_ENV === "production";
-
-res.cookie("token", token, {
-    httpOnly: true,
-    secure: isProduction,
-    sameSite: "strict",
-    maxAge: 60 * 60 * 1000
-});
+        // Պահպանում ենք JWT Token-ը HttpOnly Cookie-ում
+        res.cookie("token", token, { ...cookieOptions, maxAge: 60 * 60 * 1000 });
 
 // Վերադարձնում ենք միայն օգտատիրոջ տվյալները
 res.status(200).json({
@@ -441,6 +427,13 @@ res.status(200).json({
 });
 
 // Գործարկում ենք սերվերը
-app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
-});
+initDb()
+    .then(() => {
+        app.listen(PORT, () => {
+            console.log(`Server is running on http://localhost:${PORT}`);
+        });
+    })
+    .catch((err) => {
+        console.error("Cannot initialize database:", err.message);
+        process.exit(1);
+    });

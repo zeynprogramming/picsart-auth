@@ -32,11 +32,21 @@ const showLoginButton = document.getElementById("showLoginButton");
 const showRegisterButton = document.getElementById("showRegisterButton");
 
 
+const loginPrompt = document.getElementById("loginPrompt");
+const registerPrompt = document.getElementById("registerPrompt");
+
+// Մեկ տեղից կառավարում ենք, թե որ բաժինն է երևում՝ "register" | "login" | "profile"
+function setView(view) {
+    registerSection.hidden = view !== "register";
+    loginSection.hidden = view !== "login";
+    profileSection.hidden = view !== "profile";
+    loginPrompt.hidden = view !== "register";
+    registerPrompt.hidden = view !== "login";
+}
+
 // Ցուցադրում ենք Profile-ը
 function showProfile(user) {
-    registerSection.hidden = true;
-    loginSection.hidden = true;
-    profileSection.hidden = false;
+    setView("profile");
 
     profileName.textContent = `Name: ${user.full_name}`;
     profileEmail.textContent = `Email: ${user.email}`;
@@ -47,9 +57,7 @@ function showProfile(user) {
 
 // Ցուցադրում ենք Registration էջը
 function showAuthForms() {
-    registerSection.hidden = false;
-    loginSection.hidden = true;
-    profileSection.hidden = true;
+    setView("register");
 }
 
 
@@ -76,6 +84,8 @@ registerForm.addEventListener("submit", async (event) => {
 
         if (response.ok) {
             registerForm.reset();
+            setView("login");
+            loginMessage.textContent = "Registration successful. Please sign in.";
         }
 
     } catch (error) {
@@ -237,7 +247,7 @@ logoutButton.addEventListener("click", async () => {
         const data = await response.json();
 
         if (response.ok) {
-            showAuthForms();
+            setView("login");
             loginMessage.textContent = data.message;
         }
 
@@ -267,15 +277,8 @@ async function checkLoginStatus() {
 
 
 // Registration և Login էջերի անցում
-showLoginButton.addEventListener("click", () => {
-    registerSection.hidden = true;
-    loginSection.hidden = false;
-});
-
-showRegisterButton.addEventListener("click", () => {
-    registerSection.hidden = false;
-    loginSection.hidden = true;
-});
+showLoginButton.addEventListener("click", () => setView("login"));
+showRegisterButton.addEventListener("click", () => setView("register"));
 
 
 // Էջը բացելիս ստուգում ենք մուտքի կարգավիճակը

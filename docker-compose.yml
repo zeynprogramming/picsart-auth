@@ -1,0 +1,38 @@
+# Գործարկում՝  docker compose up --build
+# Բացել՝      http://localhost:3001
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-picsart_auth}
+      POSTGRES_USER: ${DB_USER:-picsart_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-picsart_pass}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: 3001
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-picsart_auth}
+      DB_USER: ${DB_USER:-picsart_user}
+      DB_PASSWORD: ${DB_PASSWORD:-picsart_pass}
+      JWT_SECRET: ${JWT_SECRET:-dev_only_secret_change_me_0123456789abcdef}
+      COOKIE_SECURE: "false"
+    ports:
+      - "3001:3001"
+
+volumes:
+  pgdata:
