@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS students (
     id         SERIAL PRIMARY KEY,
     full_name  VARCHAR(100)  NOT NULL,
     email      VARCHAR(255)  NOT NULL UNIQUE,
-    password   VARCHAR(255)  NOT NULL,   -- bcrypt hash-ը 60 նիշ է, 50-ը չէր բավականացնի
+    password   VARCHAR(255)  NOT NULL,   -- bcrypt hash-ը 60 նիշ է,
     age        INTEGER,
     created_at TIMESTAMPTZ   NOT NULL DEFAULT NOW()
 );
