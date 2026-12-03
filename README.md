@@ -101,7 +101,7 @@ Backend-ը ինքն է մատուցում frontend-ը, ուստի ամբողջ �
 
 | Method | Path | Նկարագրություն | Պաշտպանված |
 |---|---|---|---|
-| POST | `/api/auth/register` | Գրանցում (`fullName`, `email`, `password` ≥ 8 նիշ) | — |
+| POST | `/api/auth/register` | Գրանցում (`full_name`, `email`, `password` ≥ 8 նիշ) | — |
 | POST | `/api/auth/login` | Մուտք (JWT՝ HttpOnly cookie-ում, 1 ժամ) | — |
 | POST | `/api/auth/logout` | Ելք | — |
 | GET | `/api/auth/profile` | Պրոֆիլի տվյալներ | ✔ |

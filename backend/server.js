@@ -89,11 +89,11 @@ app.get("/api/health", (req, res) => res.json({ status: "ok" }));
 // USER REGISTRATION
 app.post("/api/auth/register", async (req, res) => {
     try {
-        const { fullName, password } = req.body;
+        const { full_name, password } = req.body;
         const email = normalizeEmail(req.body.email);
 
         // 1. Ստուգում ենք պարտադիր դաշտերը
-        if (!fullName || !email || !password) {
+        if (!full_name || !email || !password) {
             return res.status(400).json({
                 message: "All fields are required"
             });
@@ -126,7 +126,7 @@ app.post("/api/auth/register", async (req, res) => {
             `INSERT INTO students (full_name, email, password)
              VALUES ($1, $2, $3)
              RETURNING id, full_name, email, created_at`,
-            [fullName.trim(), email, hashedPassword]
+            [full_name.trim(), email, hashedPassword]
         );
 
         res.status(201).json({
@@ -184,9 +184,9 @@ app.get("/api/auth/profile", authenticateToken, async (req, res) => {
 // UPDATE USER PROFILE
 app.patch("/api/auth/profile", authenticateToken, async (req, res) => {
     try {
-        const { fullName } = req.body;
+        const { full_name  } = req.body;
 
-        if (!fullName || !fullName.trim()) {
+        if (!full_name || !full_name .trim()) {
             return res.status(400).json({
                 message: "Full name is required"
             });
@@ -197,7 +197,7 @@ app.patch("/api/auth/profile", authenticateToken, async (req, res) => {
              SET full_name = $1
              WHERE id = $2
              RETURNING id, full_name, email`,
-            [fullName.trim(), req.user.id]
+            [full_name .trim(), req.user.id]
         );
 
         if (result.rows.length === 0) {

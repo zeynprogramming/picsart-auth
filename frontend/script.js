@@ -51,7 +51,7 @@ function showProfile(user) {
     profileName.textContent = `Name: ${user.full_name}`;
     profileEmail.textContent = `Email: ${user.email}`;
 
-    document.getElementById("editFullName").value = user.full_name;
+    document.getElementById("editfull_name").value = user.full_name;
 }
 
 
@@ -65,7 +65,7 @@ function showAuthForms() {
 registerForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    const fullName = document.getElementById("fullName").value;
+    const full_name = document.getElementById("full_name").value;
     const email = document.getElementById("registerEmail").value;
     const password = document.getElementById("registerPassword").value;
 
@@ -75,7 +75,7 @@ registerForm.addEventListener("submit", async (event) => {
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify({ fullName, email, password })
+            body: JSON.stringify({ full_name, email, password })
         });
 
         const data = await response.json();
@@ -137,7 +137,7 @@ loginForm.addEventListener("submit", async (event) => {
 updateProfileForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    const fullName = document.getElementById("editFullName").value;
+    const full_name = document.getElementById("editFfull_name").value;
 
     try {
         const response = await fetch("/api/auth/profile", {
@@ -145,7 +145,7 @@ updateProfileForm.addEventListener("submit", async (event) => {
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify({ fullName })
+            body: JSON.stringify({ full_name })
         });
 
         const data = await response.json();
