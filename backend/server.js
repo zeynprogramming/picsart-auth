@@ -37,7 +37,7 @@ app.use(express.static(path.join(__dirname, "../frontend")));
 
 // AUTHENTICATION MIDDLEWARE
 function authenticateToken(req, res, next) {
-    // Cookie-ից ստանում ենք Token-ը
+   
     const token = req.cookies.token;
 
     // Եթե Token չկա, մուտքը մերժում ենք
@@ -65,11 +65,6 @@ function authenticateToken(req, res, next) {
         });
     }
 }
-
-// Գլխավոր հասցե
-app.get("/", (req, res) => {
-    res.send("Picsart Academy Authentication API");
-});
 
 // Ստուգում ենք տվյալների բազայի կապը
 app.get("/api/db-test", async (req, res) => {
@@ -106,7 +101,7 @@ app.post("/api/auth/register", async (req, res) => {
 
         // 2. Ստուգում ենք՝ email-ն արդեն գրանցվա՞ծ է
         const existingUser = await pool.query(
-            "SELECT id FROM users WHERE email = $1",
+            "SELECT id FROM students WHERE email = $1",
             [email]
         );
 
@@ -128,7 +123,7 @@ app.post("/api/auth/register", async (req, res) => {
 
         // 5. Պահպանում ենք օգտատիրոջը PostgreSQL-ում
         const result = await pool.query(
-            `INSERT INTO users (full_name, email, password)
+            `INSERT INTO students (full_name, email, password)
              VALUES ($1, $2, $3)
              RETURNING id, full_name, email, created_at`,
             [fullName.trim(), email, hashedPassword]
@@ -161,7 +156,7 @@ app.get("/api/auth/profile", authenticateToken, async (req, res) => {
     try {
         const result = await pool.query(
             `SELECT id, full_name, email
-             FROM users
+             FROM students
              WHERE id = $1`,
             [req.user.id]
         );
@@ -198,7 +193,7 @@ app.patch("/api/auth/profile", authenticateToken, async (req, res) => {
         }
 
         const result = await pool.query(
-            `UPDATE users
+            `UPDATE students
              SET full_name = $1
              WHERE id = $2
              RETURNING id, full_name, email`,
@@ -244,7 +239,7 @@ app.patch("/api/auth/password", authenticateToken, async (req, res) => {
 
         // Ստանում ենք օգտատիրոջ ընթացիկ գաղտնաբառը
         const result = await pool.query(
-            "SELECT password FROM users WHERE id = $1",
+            "SELECT password FROM students WHERE id = $1",
             [req.user.id]
         );
 
@@ -271,7 +266,7 @@ app.patch("/api/auth/password", authenticateToken, async (req, res) => {
 
         // Պահպանում ենք նոր գաղտնաբառը
         await pool.query(
-            "UPDATE users SET password = $1 WHERE id = $2",
+            "UPDATE students SET password = $1 WHERE id = $2",
             [hashedPassword, req.user.id]
         );
 
@@ -301,7 +296,7 @@ app.delete("/api/auth/account", authenticateToken, async (req, res) => {
 
         // Ստանում ենք օգտատիրոջ գաղտնաբառը
         const result = await pool.query(
-            "SELECT password FROM users WHERE id = $1",
+            "SELECT password FROM students WHERE id = $1",
             [req.user.id]
         );
 
@@ -325,7 +320,7 @@ app.delete("/api/auth/account", authenticateToken, async (req, res) => {
 
         // Ջնջում ենք օգտատիրոջ հաշիվը
         await pool.query(
-            "DELETE FROM users WHERE id = $1",
+            "DELETE FROM students WHERE id = $1",
             [req.user.id]
         );
 
@@ -368,7 +363,7 @@ app.post("/api/auth/login", async (req, res) => {
 
         const result = await pool.query(
             `SELECT id, full_name, email, password
-             FROM users
+             FROM students
              WHERE email = $1`,
             [email]
         );
