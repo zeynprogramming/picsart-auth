@@ -1,184 +1,217 @@
 # Picsart Academy – Authentication App
 
-Գրանցման / մուտքի հավելված՝ **Frontend** (HTML/CSS/JS) + **Backend** (Node.js, Express) + **PostgreSQL**։
-Backend-ը ինքն է մատուցում frontend-ը, ուստի ամբողջ հավելվածը բացվում է մեկ հասցեով՝ **http://localhost:3001**
+A registration / login application built with **Frontend** (HTML/CSS/JS) + **Backend** (Node.js, Express) + **PostgreSQL**.
+
+The backend serves the frontend itself, so the entire application is accessible through a single URL: [**http://localhost:3001**](http://localhost:3001)
 
 ---
 
-## Արագ սկիզբ (ուսուցչի / նոր օգտվողի համար)
+## Quick Start (For Instructors / New Users)
 
-Ամենապարզ ճանապարհը Docker-ն է. ոչ Node.js, ոչ PostgreSQL տեղադրել պետք չէ։
+The easiest way to get started is Docker. There is no need to install Node.js or PostgreSQL separately.
 
-1. Տեղադրել և **գործարկել** [Docker Desktop](https://www.docker.com/products/docker-desktop/)-ը (Windows / macOS / Linux)։ Սպասել, մինչև ներքևում երևա «Docker is running»։
-2. Բացել նախագծի թղթապանակը (zip-ը նախ **Extract** անել) և այդ թղթապանակում բացել տերմինալ.
-   - **Windows:** թղթապանակում սեղմել հասցեի տողը, գրել `cmd`, Enter։
-   - **macOS / Linux:** Terminal → `cd ճանապարհը/դեպի/picsart-auth`
-3. Գործարկել.
+1. Install and **start** [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows / macOS / Linux). Wait until "Docker is running" appears at the bottom.
+2. Open the project folder (first **Extract** the ZIP file) and open a terminal in that folder:
+   - **Windows:** Click the address bar inside the folder, type `cmd`, and press Enter.
+   - **macOS / Linux:** Open Terminal → `cd path/to/picsart-auth`
+3. Run:
+
    ```bash
    docker compose up --build
    ```
-   Առաջին անգամ 2–5 րոպե է տևում (ներբեռնում է պատկերները)։
-4. Երբ տերմինալում երևա `Server is running on http://localhost:3001`, բացել բրաուզերում՝ **http://localhost:3001**
 
-Կանգնեցնել՝ `Ctrl+C` (կամ մյուս տերմինալից `docker compose down`)։
+   The first run takes approximately 2–5 minutes (Docker downloads the required images).
+
+4. When the terminal displays `Server is running on http://localhost:3001`, open the following URL in your browser: [**http://localhost:3001**](http://localhost:3001)
+
+To stop the application, press `Ctrl+C` (or run `docker compose down` from another terminal).
 
 ---
 
-## Տարբերակ 1. Docker (խորհուրդ է տրվում)
+## Option 1: Docker (Recommended)
 
-| Գործողություն | Հրաման |
+| Action | Command |
 |---|---|
-| Գործարկել (առաջին անգամ / կոդը փոխելուց հետո) | `docker compose up --build` |
-| Գործարկել հետին պլանում | `docker compose up -d` |
-| Տեսնել լոգերը | `docker compose logs -f app` |
-| Կանգնեցնել (տվյալները մնում են) | `docker compose down` |
-| Կանգնեցնել և **ջնջել բազան** | `docker compose down -v` |
+| Start (first run / after code changes) | `docker compose up --build` |
+| Start in the background | `docker compose up -d` |
+| View logs | `docker compose logs -f app` |
+| Stop (data is preserved) | `docker compose down` |
+| Stop and **delete the database** | `docker compose down -v` |
 
-Ի՞նչ է կատարվում ավտոմատ.
-- Բարձրանում է PostgreSQL 16 կոնտեյներ (տվյալները պահվում են `pgdata` volume-ում)։
-- Backend-ը սպասում է, մինչև բազան պատրաստ լինի, և ինքն է ստեղծում `students` աղյուսակը՝ `db/init.sql`-ից։
-- Լռելյայն արժեքներով աշխատում է **առանց որևէ կարգավորման**։ Ըստ ցանկության՝ պատճենել `.env.example` → `.env` և փոխել գաղտնաբառերը։
+### What happens automatically?
 
-> Եթե `.env`-ում փոխել եք `DB_PASSWORD`-ը արդեն գործարկված բազայից հետո, հին գաղտնաբառը մնում է volume-ում։ Լուծում՝ `docker compose down -v`, ապա նորից `up --build`։
+- A PostgreSQL 16 container is started (data is stored in the `pgdata` volume).
+- The backend waits until the database is ready and automatically creates the `students` table using `db/init.sql`.
+- The application runs with default values and requires **no additional configuration**. Optionally, copy `.env.example` → `.env` and change the passwords.
+
+> If you change `DB_PASSWORD` in `.env` after the database has already been initialized, the old password will remain stored in the volume. Solution: run `docker compose down -v`, then run `docker compose up --build` again.
 
 ---
 
-## Տարբերակ 2. Առանց Docker-ի (տեղական)
+## Option 2: Without Docker (Local Setup)
 
-Պահանջվում է՝ **Node.js 20+** և **PostgreSQL 14+**։
+Requirements: **Node.js 20+** and **PostgreSQL 14+**.
 
-1. Ստեղծել բազան և օգտատերը (`psql`-ով կամ pgAdmin-ով).
+1. Create the database and user (using `psql` or pgAdmin):
+
    ```sql
    CREATE USER picsart_user WITH PASSWORD 'your_password';
    CREATE DATABASE picsart_auth OWNER picsart_user;
    ```
-2. Կարգավորել backend-ը.
+
+2. Configure the backend:
+
    ```bash
    cd backend
    cp .env.example .env          # Windows (cmd): copy .env.example .env
    ```
-   Բացել `backend/.env`-ը և լրացնել `DB_PASSWORD` (նույնը, ինչ 1-ին քայլում) և `JWT_SECRET`։
-   `JWT_SECRET` գեներացնելու համար.
+
+   Open `backend/.env` and set `DB_PASSWORD` (the same password used in Step 1) and `JWT_SECRET`.
+
+   To generate a `JWT_SECRET`, run:
+
    ```bash
    node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
    ```
-3. Տեղադրել կախվածությունները և գործարկել.
+
+3. Install dependencies and start the application:
+
    ```bash
    npm install
-   npm start          # կամ՝ npm run dev (ավտոմատ վերագործարկմամբ)
+   npm start          # or: npm run dev (with automatic restarts)
    ```
-   `students` աղյուսակը ստեղծվում է ավտոմատ՝ սերվերի գործարկման ժամանակ (`db/init.sql`)։
-4. Բացել **http://localhost:3001**
 
-### Միջավայրի փոփոխականներ (`backend/.env`)
+   The `students` table is created automatically when the server starts (`db/init.sql`).
 
-| Փոփոխական | Նկարագրություն | Լռելյայն |
+4. Open [**http://localhost:3001**](http://localhost:3001)
+
+### Environment Variables (`backend/.env`)
+
+| Variable | Description | Default |
 |---|---|---|
-| `PORT` | Սերվերի պորտ | `3001` |
-| `DB_HOST` / `DB_PORT` | PostgreSQL-ի հասցեն | `localhost` / `5432` |
-| `DB_NAME` / `DB_USER` / `DB_PASSWORD` | Բազայի տվյալներ | `picsart_auth` / `picsart_user` / — |
-| `DATABASE_URL` | Այլընտրանք վերը նշվածներին (օր.՝ `postgres://user:pass@host:5432/db`) | — |
-| `JWT_SECRET` | **Պարտադիր։** Token-ների ստորագրման գաղտնի բանալի | — |
-| `COOKIE_SECURE` | `true` միայն HTTPS-ի դեպքում | `false` |
+| `PORT` | Server port | `3001` |
+| `DB_HOST` / `DB_PORT` | PostgreSQL host and port | `localhost` / `5432` |
+| `DB_NAME` / `DB_USER` / `DB_PASSWORD` | Database credentials | `picsart_auth` / `picsart_user` / — |
+| `DATABASE_URL` | Alternative to the variables above (e.g. `postgres://user:pass@host:5432/db`) | — |
+| `JWT_SECRET` | **Required.** Secret key used to sign tokens | — |
+| `COOKIE_SECURE` | Set to `true` only when using HTTPS | `false` |
 
 ---
 
-## Հաճախ հանդիպող խնդիրներ
+## Frequently Encountered Issues
 
-| Սխալ / երևույթ | Պատճառ և լուծում |
+| Error / Symptom | Cause and Solution |
 |---|---|
-| `Cannot connect to the Docker daemon` / `docker: command not found` | Docker Desktop-ը տեղադրված չէ կամ գործարկված չէ։ Բացել այն և սպասել, մինչև պատրաստ լինի։ |
-| `port is already allocated` / `EADDRINUSE: 3001` | 3001 պորտը զբաղված է։ Փակել այն ծրագիրը, որը օգտագործում է այն, կամ `docker-compose.yml`-ում փոխել `"3001:3001"` → `"3002:3001"` և բացել `http://localhost:3002`։ |
-| `JWT_SECRET is not set` | (Առանց Docker-ի) չեք ստեղծել `backend/.env`։ Տե՛ս «Տարբերակ 2», 2-րդ քայլ։ |
-| `password authentication failed for user` | `.env`-ի `DB_PASSWORD`-ը չի համապատասխանում բազայի իրական գաղտնաբառին։ Docker-ում՝ `docker compose down -v`։ |
-| `Waiting for database (n/30)` երկար ժամանակ | Բազան դեռ բարձրանում է, կամ (առանց Docker-ի) PostgreSQL-ը չի աշխատում / `DB_HOST`-ը սխալ է։ |
-| Registration-ից հետո «Server error» | Նայել տերմինալի լոգը՝ այնտեղ կա իրական սխալը։ |
-| Windows-ում `docker compose` չի գտնվում | Հին տարբերակներում փորձել `docker-compose up --build`։ |
+| `Cannot connect to the Docker daemon` / `docker: command not found` | Docker Desktop is not installed or is not running. Open it and wait until it is ready. |
+| `port is already allocated` / `EADDRINUSE: 3001` | Port 3001 is already in use. Stop the application using that port, or change `"3001:3001"` → `"3002:3001"` in `docker-compose.yml` and open `http://localhost:3002`. |
+| `JWT_SECRET is not set` | (Without Docker) You have not created `backend/.env`. See Option 2, Step 2. |
+| `password authentication failed for user` | The `DB_PASSWORD` in `.env` does not match the actual database password. With Docker, run `docker compose down -v`. |
+| `Waiting for database (n/30)` for an extended period | The database is still starting, or (without Docker) PostgreSQL is not running / `DB_HOST` is incorrect. |
+| "Server error" after registration | Check the terminal logs. They contain the actual error details. |
+| `docker compose` command not found on Windows | On older versions, try `docker-compose up --build`. |
 
 ---
 
 ## API
 
-Բոլոր դաշտերի անունները **snake_case** են և համընկնում են DB-ի սյուների հետ (`full_name`, `email`, `password`, `created_at`...)։
+All field names use **snake_case** and match the database column names (`full_name`, `email`, `password`, `created_at`...).
 
-| Method | Path | Մարմին (JSON) | Նկարագրություն | Պաշտպանված |
+| Method | Path | Body (JSON) | Description | Protected |
 |---|---|---|---|---|
-| POST | `/api/auth/register` | `full_name`, `email`, `password` (≥ 8 նիշ) | Գրանցում | — |
-| POST | `/api/auth/login` | `email`, `password` | Մուտք (JWT՝ HttpOnly cookie-ում, 1 ժամ) | — |
-| POST | `/api/auth/logout` | — | Ելք | — |
-| GET | `/api/auth/profile` | — | Իմ պրոֆիլը | ✔ |
-| PATCH | `/api/auth/profile` | `full_name` | Անվան փոփոխում | ✔ |
-| PATCH | `/api/auth/password` | `current_password`, `new_password` | Գաղտնաբառի փոփոխում | ✔ |
-| DELETE | `/api/auth/account` | `password` | Հաշվի ջնջում | ✔ |
-| GET | `/api/users/:id` | — | Օգտատիրոջ տվյալները ըստ id-ի | ✔ |
-| GET | `/api/health` | — | Սերվերի և բազայի կարգավիճակ | — |
+| POST | `/api/auth/register` | `full_name`, `email`, `password` (≥ 8 characters) | User registration | — |
+| POST | `/api/auth/login` | `email`, `password` | User login (JWT stored in an HttpOnly cookie, valid for 1 hour) | — |
+| POST | `/api/auth/logout` | — | User logout | — |
+| GET | `/api/auth/profile` | — | Retrieve my profile | ✔ |
+| PATCH | `/api/auth/profile` | `full_name` | Update name | ✔ |
+| PATCH | `/api/auth/password` | `current_password`, `new_password` | Change password | ✔ |
+| DELETE | `/api/auth/account` | `password` | Delete account | ✔ |
+| GET | `/api/users/:id` | — | Retrieve user information by ID | ✔ |
+| GET | `/api/health` | — | Check server and database status | — |
 
 ### GET `/api/users/:id`
 
-Վերադարձնում է `id`, `full_name`, `email`, `created_at` (գաղտնաբառը երբեք չի վերադարձվում)։ Պահանջում է մուտք։
+Returns `id`, `full_name`, `email`, and `created_at` (the password is never returned). Authentication is required.
 
-| Կարգավիճակ | Երբ |
+| Status Code | When |
 |---|---|
-| `200` | Օգտատերը գտնվեց |
-| `400` | `id`-ն դրական ամբողջ թիվ չէ (օր.՝ `abc`, `0`, `-1`) |
-| `401` | Մուտք չի կատարվել կամ token-ը անվավեր է |
-| `404` | Այդ `id`-ով օգտատեր չկա |
+| `200` | User found |
+| `400` | `id` is not a positive integer (e.g. `abc`, `0`, `-1`) |
+| `401` | User is not authenticated or the token is invalid |
+| `404` | No user exists with the specified `id` |
 
-Փորձարկում տերմինալից (cookie-ն պահվում է `cookies.txt` ֆայլում).
+### Testing from the Terminal
+
+The cookie is stored in the `cookies.txt` file.
 
 ```bash
-# 1. Գրանցում
+# 1. Register
 curl -X POST http://localhost:3001/api/auth/register \
   -H "Content-Type: application/json" \
   -d '{"full_name":"Ani Petrosyan","email":"ani@test.com","password":"password123"}'
 
-# 2. Մուտք (պահում ենք cookie-ն)
+# 2. Login (save the cookie)
 curl -c cookies.txt -X POST http://localhost:3001/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{"email":"ani@test.com","password":"password123"}'
 
-# 3. Օգտատեր ըստ id-ի (օգտագործում ենք cookie-ն)
+# 3. Get user by ID (use the saved cookie)
 curl -b cookies.txt http://localhost:3001/api/users/1
 ```
 
-Պատասխան.
+### Response
+
 ```json
-{ "message": "User found", "user": { "id": 1, "full_name": "Ani Petrosyan", "email": "ani@test.com", "created_at": "2026-12-03T12:00:00.000Z" } }
+{
+  "message": "User found",
+  "user": {
+    "id": 1,
+    "full_name": "Ani Petrosyan",
+    "email": "ani@test.com",
+    "created_at": "2026-12-03T12:00:00.000Z"
+  }
+}
 ```
 
-> Windows PowerShell-ում `curl`-ը այլ հրաման է. օգտագործիր `curl.exe`, կամ փորձիր Postman-ով / Thunder Client-ով։
+> In Windows PowerShell, `curl` is an alias for a different command. Use `curl.exe` instead, or try Postman / Thunder Client.
 
-## Նախագծի կառուցվածք
+---
 
-```
+## Project Structure
+
+```text
 picsart-auth/
 ├── frontend/                    index.html, style.css, script.js
 ├── backend/
-│   ├── server.js                մուտքի կետ (բազայի սկզբնավորում + սերվերի գործարկում)
+│   ├── server.js                entry point (database initialization + server startup)
 │   ├── package.json
 │   ├── .env.example
 │   └── src/
-│       ├── app.js               Express-ի կարգավորում (middleware-ներ, երթուղիներ)
+│       ├── app.js               Express configuration (middlewares, routes)
 │       ├── config/
-│       │   ├── env.js           միջավայրի փոփոխականներ + ստուգում
+│       │   ├── env.js           environment variables + validation
 │       │   └── database.js      PostgreSQL pool + initDb()
-│       ├── routes/              URL-ները կապում են controller-ների հետ
-│       ├── controllers/         հարցման մշակում (auth, users, health)
-│       ├── repositories/        բոլոր SQL հարցումները (user.repository.js)
+│       ├── routes/              connect URLs to controllers
+│       ├── controllers/         request handling (auth, users, health)
+│       ├── repositories/        all SQL queries (user.repository.js)
 │       ├── middlewares/         authenticate (JWT), errorHandler
 │       └── utils/               validators, token (JWT/cookie), HttpError
 ├── db/
-│   └── init.sql                 students աղյուսակի սխեման
+│   └── init.sql                 students table schema
 ├── Dockerfile
 ├── docker-compose.yml
-├── .env.example                 (Docker Compose-ի ընտրովի կարգավորումներ)
+├── .env.example                 (optional Docker Compose configuration)
 └── README.md
 ```
 
-Հարցման ճանապարհը՝ `route → middleware (authenticate) → controller → repository → PostgreSQL`։
-Սխալները controller-ներում `throw new HttpError(status, message)` են, և դրանք մեկ տեղում մշակվում են `errorHandler`-ում։
+### Request Flow
 
-## Ուսուցչին ուղարկելու համար
+`route → middleware (authenticate) → controller → repository → PostgreSQL`
 
-- Ուղարկել **zip** (կամ GitHub հղում)՝ **առանց** `node_modules/` և **առանց** `.env` ֆայլերի. դրանք պետք չեն և պարունակում են գաղտնի տվյալներ։
-- Ուսուցիչը պետք է միայն տեղադրի Docker Desktop և կատարի «Արագ սկիզբ» բաժնի քայլերը։
+Errors are thrown in controllers using `throw new HttpError(status, message)` and are handled centrally in one place by `errorHandler`.
+
+---
+
+## Instructions for Submitting the Project to the Instructor
+
+- Send the project as a **ZIP file** (or provide a GitHub link), **excluding** `node_modules/` and all `.env` files. These files are not required for submission and may contain sensitive information.
+- The instructor only needs to install Docker Desktop and follow the steps in the "Quick Start" section.
